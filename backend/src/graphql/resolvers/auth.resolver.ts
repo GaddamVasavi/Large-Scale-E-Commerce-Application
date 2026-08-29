@@ -1,0 +1,38 @@
+import { authService } from '../../modules/auth/auth.service';
+import { logger } from '../../config/logger';
+
+/**
+ * GraphQL Query & Mutation Resolvers for Auth Domain
+ */
+export const authResolvers = {
+  Query: {
+    getAuth: async (_parent: any, args: { id: string }, context: any) => {
+      logger.info(`[GraphQL] Query getAuth(${args.id})`);
+      return await authService.findById(args.id);
+    },
+
+    listAuths: async (_parent: any, args: { page?: number; limit?: number; filters?: any }, context: any) => {
+      logger.info(`[GraphQL] Query listAuths()`);
+      const page = args.page || 1;
+      const limit = args.limit || 20;
+      return await authService.findAll({ page, limit, sortBy: 'createdAt', sortOrder: 'desc', filters: args.filters || {} });
+    },
+  },
+
+  Mutation: {
+    createAuth: async (_parent: any, args: { input: any }, context: any) => {
+      const operatorId = context.user?.id || 'graphql_user';
+      return await authService.create(args.input, operatorId);
+    },
+
+    updateAuth: async (_parent: any, args: { id: string; input: any }, context: any) => {
+      const operatorId = context.user?.id || 'graphql_user';
+      return await authService.update(args.id, args.input, operatorId);
+    },
+
+    deleteAuth: async (_parent: any, args: { id: string }, context: any) => {
+      const operatorId = context.user?.id || 'graphql_user';
+      return await authService.delete(args.id, operatorId);
+    },
+  },
+};
