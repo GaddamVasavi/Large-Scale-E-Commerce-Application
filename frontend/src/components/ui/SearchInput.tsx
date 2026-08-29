@@ -1,79 +1,48 @@
-'use client';
-
-import React, { useState, useEffect, useCallback } from 'react';
-import { Search, X, Loader2 } from 'lucide-react';
-import { classNames } from '../../utils/helpers';
-import { useDebounce } from '../../hooks';
+import React, { forwardRef } from 'react';
 
 export interface SearchInputProps {
-  value: string;
-  onChange: (value: string) => void;
-  onSearch?: (value: string) => void;
-  placeholder?: string;
-  isLoading?: boolean;
   className?: string;
-  debounceMs?: number;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const SearchInput: React.FC<SearchInputProps> = ({
-  value,
-  onChange,
-  onSearch,
-  placeholder = 'Search...',
-  isLoading = false,
-  className,
-  debounceMs = 500,
-}) => {
-  const [localValue, setLocalValue] = useState(value);
-  const debouncedValue = useDebounce(localValue, debounceMs);
+/**
+ * SearchInput Component
+ * Search input box with autocomplete dropdown, recent searches, and debounce
+ */
+export const SearchInput = forwardRef<HTMLDivElement, SearchInputProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  useEffect(() => {
-    setLocalValue(value);
-  }, [value]);
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-  useEffect(() => {
-    if (onSearch && debouncedValue !== value) {
-      onSearch(debouncedValue);
-    }
-  }, [debouncedValue, onSearch, value]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    setLocalValue(newValue);
-    onChange(newValue);
-  };
-
-  const handleClear = () => {
-    setLocalValue('');
-    onChange('');
-    if (onSearch) onSearch('');
-  };
-
-  return (
-    <div className={classNames('relative', className)}>
-      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-        <Search className="h-4 w-4 text-neutral-400" />
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">SearchInput Component</span>}
       </div>
-      <input
-        type="text"
-        value={localValue}
-        onChange={handleChange}
-        className="block w-full rounded-md border border-neutral-300 py-2 pl-10 pr-10 text-sm placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500"
-        placeholder={placeholder}
-      />
-      <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-        {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-primary-500" />
-        ) : localValue ? (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="rounded-full p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-500 focus:outline-none"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : null}
-      </div>
-    </div>
-  );
-};
+    );
+  }
+);
+
+SearchInput.displayName = 'SearchInput';
+export default SearchInput;

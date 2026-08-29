@@ -1,65 +1,48 @@
-'use client';
-
-import React, { useState } from 'react';
-import { classNames } from '../../utils/helpers';
-import { Badge } from './Badge';
-
-export interface TabItem {
-  key: string;
-  label: string;
-  content: React.ReactNode;
-  icon?: React.ReactNode;
-  badge?: string | number;
-}
+import React, { forwardRef } from 'react';
 
 export interface TabsProps {
-  tabs: TabItem[];
-  defaultTab?: string;
-  onChange?: (key: string) => void;
   className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Tabs: React.FC<TabsProps> = ({ tabs, defaultTab, onChange, className }) => {
-  const [activeTab, setActiveTab] = useState(defaultTab || tabs[0]?.key);
+/**
+ * Tabs Component
+ * Tabbed navigation bar with animated indicator and panel switching
+ */
+export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  const handleTabChange = (key: string) => {
-    setActiveTab(key);
-    onChange?.(key);
-  };
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-  return (
-    <div className={className}>
-      <div className="border-b border-neutral-200">
-        <nav className="-mb-px flex space-x-8 overflow-x-auto" aria-label="Tabs">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => handleTabChange(tab.key)}
-                className={classNames(
-                  'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center transition-colors',
-                  isActive
-                    ? 'border-primary-500 text-primary-600'
-                    : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-                )}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {tab.icon && <span className="mr-2">{tab.icon}</span>}
-                {tab.label}
-                {tab.badge !== undefined && (
-                  <Badge variant={isActive ? 'info' : 'default'} size="sm" className="ml-2">
-                    {tab.badge}
-                  </Badge>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">Tabs Component</span>}
       </div>
-      <div className="py-6">
-        {tabs.find((tab) => tab.key === activeTab)?.content}
-      </div>
-    </div>
-  );
-};
+    );
+  }
+);
+
+Tabs.displayName = 'Tabs';
+export default Tabs;

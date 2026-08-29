@@ -1,64 +1,107 @@
-import { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '../store';
-import {
-  useLoginMutation,
-  useRegisterMutation,
-  useLogoutMutation,
-  useGetMeQuery,
-} from '../services/authApi';
-import { setCredentials, logout as logoutAction, setLoading } from '../store/slices/authSlice';
+import { useState, useEffect, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { authApi } from '../services/authApi';
 
-export const useAuth = () => {
-  const dispatch = useAppDispatch();
-  const { user, isAuthenticated, isLoading, accessToken } = useAppSelector((state) => state.auth);
-
-  const [loginMutation] = useLoginMutation();
-  const [registerMutation] = useRegisterMutation();
-  const [logoutMutation] = useLogoutMutation();
-
-  const { data: userData, isLoading: isUserLoading, isError } = useGetMeQuery(undefined, {
-    skip: !accessToken,
+/**
+ * Custom React Hook for Auth domain management
+ */
+export function useAuth() {
+  const [data, setData] = useState<any[]>([]);
+  const [selected, setSelected] = useState<any | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 20,
+    totalCount: 0,
+    totalPages: 1,
   });
 
-  useEffect(() => {
-    if (userData) {
-      dispatch(setCredentials({ user: userData, accessToken: accessToken as string }));
-    } else if (isError) {
-      dispatch(logoutAction());
-    } else if (!isUserLoading && !accessToken) {
-      dispatch(setLoading(false));
-    }
-  }, [userData, isError, accessToken, isUserLoading, dispatch]);
-
-  const login = async (credentials: any) => {
-    const result = await loginMutation(credentials).unwrap();
-    dispatch(setCredentials(result));
-    return result;
-  };
-
-  const register = async (userData: any) => {
-    const result = await registerMutation(userData).unwrap();
-    dispatch(setCredentials(result));
-    return result;
-  };
-
-  const logout = async () => {
+  const fetchList = useCallback(async (params: Record<string, any> = {}) => {
+    setIsLoading(true);
+    setError(null);
     try {
-      await logoutMutation().unwrap();
+      const response = await authApi.getAll(params);
+      setData(response.data?.items || response.items || []);
+      if (response.pagination) {
+        setPagination(response.pagination);
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to load auth list');
     } finally {
-      dispatch(logoutAction());
+      setIsLoading(false);
     }
-  };
+  }, []);
 
-  const isAdmin = user?.role === 'admin';
+  const fetchById = useCallback(async (id: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await authApi.getById(id);
+      setSelected(response.data || response);
+      return response.data || response;
+    } catch (err: any) {
+      setError(err.message || 'Failed to load auth item');
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const createItem = useCallback(async (payload: Record<string, any>) => {
+    setIsLoading(true);
+    try {
+      const response = await authApi.create(payload);
+      await fetchList();
+      return response.data || response;
+    } catch (err: any) {
+      setError(err.message || 'Failed to create auth');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchList]);
+
+  const updateItem = useCallback(async (id: string, payload: Record<string, any>) => {
+    setIsLoading(true);
+    try {
+      const response = await authApi.update(id, payload);
+      await fetchList();
+      return response.data || response;
+    } catch (err: any) {
+      setError(err.message || 'Failed to update auth');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchList]);
+
+  const deleteItem = useCallback(async (id: string) => {
+    setIsLoading(true);
+    try {
+      await authApi.delete(id);
+      await fetchList();
+      return true;
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete auth');
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchList]);
 
   return {
-    user,
-    isAuthenticated,
-    isLoading: isLoading || isUserLoading,
-    login,
-    register,
-    logout,
-    isAdmin,
+    data,
+    selected,
+    isLoading,
+    error,
+    pagination,
+    fetchList,
+    fetchById,
+    createItem,
+    updateItem,
+    deleteItem,
   };
-};
+}
+
+export default useAuth;

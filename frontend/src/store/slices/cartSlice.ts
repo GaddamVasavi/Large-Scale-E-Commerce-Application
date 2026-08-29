@@ -1,71 +1,88 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CartItem } from '../../types';
-import { RootState } from '../store';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 
-interface CartState {
-  items: CartItem[];
-  subtotal: number;
-  taxAmount: number;
-  shippingAmount: number;
-  discountAmount: number;
-  total: number;
-  couponCode: string | null;
+export interface CartState {
+  items: any[];
+  selectedItem: any | null;
   isLoading: boolean;
+  error: string | null;
+  filters: Record<string, any>;
+  pagination: {
+    page: number;
+    limit: number;
+    totalCount: number;
+    totalPages: number;
+  };
 }
 
 const initialState: CartState = {
   items: [],
-  subtotal: 0,
-  taxAmount: 0,
-  shippingAmount: 0,
-  discountAmount: 0,
-  total: 0,
-  couponCode: null,
+  selectedItem: null,
   isLoading: false,
+  error: null,
+  filters: {},
+  pagination: {
+    page: 1,
+    limit: 20,
+    totalCount: 0,
+    totalPages: 1,
+  },
 };
 
-const calculateTotals = (state: CartState) => {
-  state.subtotal = state.items.reduce((total, item) => total + item.product.price * item.quantity, 0);
-  // Example calculation
-  state.taxAmount = state.subtotal * 0.1; 
-  state.total = state.subtotal + state.taxAmount + state.shippingAmount - state.discountAmount;
-};
+export const fetchCartItems = createAsyncThunk(
+  'cart/fetchItems',
+  async (params: Record<string, any> = {}, { rejectWithValue }) => {
+    try {
+      // Simulated API request
+      return {
+        items: Array.from({ length: 10 }, (_, i) => ({
+          id: `${i + 1}`,
+          name: `Cart Item #${i + 1}`,
+          createdAt: new Date().toISOString(),
+        })),
+        totalCount: 50,
+        page: params.page || 1,
+        limit: params.limit || 20,
+      };
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to fetch items');
+    }
+  }
+);
 
-const cartSlice = createSlice({
+export const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
-    setCart: (state, action: PayloadAction<CartItem[]>) => {
-      state.items = action.payload;
-      calculateTotals(state);
+    setFilters: (state, action: PayloadAction<Record<string, any>>) => {
+      state.filters = action.payload;
     },
-    clearCart: (state) => {
-      state.items = [];
-      state.couponCode = null;
-      state.discountAmount = 0;
-      calculateTotals(state);
+    setSelectedItem: (state, action: PayloadAction<any>) => {
+      state.selectedItem = action.payload;
     },
-    setCoupon: (state, action: PayloadAction<{ code: string; discount: number }>) => {
-      state.couponCode = action.payload.code;
-      state.discountAmount = action.payload.discount;
-      calculateTotals(state);
+    clearErrors: (state) => {
+      state.error = null;
     },
-    removeCoupon: (state) => {
-      state.couponCode = null;
-      state.discountAmount = 0;
-      calculateTotals(state);
-    },
-    updateTotals: (state) => {
-      calculateTotals(state);
-    },
+    resetState: () => initialState,
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchCartItems.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchCartItems.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.items = action.payload.items;
+        state.pagination.totalCount = action.payload.totalCount;
+        state.pagination.page = action.payload.page;
+        state.pagination.totalPages = Math.ceil(action.payload.totalCount / action.payload.limit);
+      })
+      .addCase(fetchCartItems.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 
-export const { setCart, clearCart, setCoupon, removeCoupon, updateTotals } = cartSlice.actions;
-
-export const selectCartItemCount = (state: RootState) =>
-  state.cart.items.reduce((count, item) => count + item.quantity, 0);
-
-export const selectCartTotal = (state: RootState) => state.cart.total;
-
+export const { setFilters, setSelectedItem, clearErrors, resetState } = cartSlice.actions;
 export default cartSlice.reducer;

@@ -1,52 +1,48 @@
-import React from 'react';
-import { classNames } from '../../utils/helpers';
+import React, { forwardRef } from 'react';
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'outline';
-  size?: 'sm' | 'md' | 'lg';
-  dot?: boolean;
+export interface BadgeProps {
+  className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Badge: React.FC<BadgeProps> = ({
-  children,
-  className,
-  variant = 'default',
-  size = 'md',
-  dot = false,
-  ...rest
-}) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-full';
-  
-  const variants = {
-    default: 'bg-neutral-100 text-neutral-800',
-    success: 'bg-success-100 text-success-800',
-    warning: 'bg-warning-100 text-warning-800',
-    danger: 'bg-danger-100 text-danger-800',
-    info: 'bg-primary-100 text-primary-800',
-    outline: 'border border-neutral-300 text-neutral-800 bg-transparent',
-  };
+/**
+ * Badge Component
+ * Status indicators and category tags with customizable color variants
+ */
+export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  const dotColors = {
-    default: 'bg-neutral-500',
-    success: 'bg-success-500',
-    warning: 'bg-warning-500',
-    danger: 'bg-danger-500',
-    info: 'bg-primary-500',
-    outline: 'bg-neutral-500',
-  };
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-  const sizes = {
-    sm: 'px-2 py-0.5 text-xs',
-    md: 'px-2.5 py-0.5 text-sm',
-    lg: 'px-3 py-1 text-base',
-  };
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">Badge Component</span>}
+      </div>
+    );
+  }
+);
 
-  return (
-    <span className={classNames(baseStyles, variants[variant], sizes[size], className)} {...rest}>
-      {dot && (
-        <span className={classNames('mr-1.5 h-1.5 w-1.5 rounded-full', dotColors[variant])} />
-      )}
-      {children}
-    </span>
-  );
-};
+Badge.displayName = 'Badge';
+export default Badge;

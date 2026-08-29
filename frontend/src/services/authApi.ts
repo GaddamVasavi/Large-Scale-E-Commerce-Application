@@ -1,79 +1,45 @@
-import { api } from './api';
-import {
-  LoginCredentials,
-  RegisterCredentials,
-  AuthResponse,
-  User,
-  ForgotPasswordInput,
-  ResetPasswordInput,
-  ChangePasswordInput,
-} from '../types';
+import axios from 'axios';
 
-export const authApi = api.injectEndpoints({
-  endpoints: (builder) => ({
-    login: builder.mutation<AuthResponse, LoginCredentials>({
-      query: (credentials) => ({
-        url: '/auth/login',
-        method: 'POST',
-        body: credentials,
-      }),
-      invalidatesTags: ['User'],
-    }),
-    register: builder.mutation<AuthResponse, RegisterCredentials>({
-      query: (userData) => ({
-        url: '/auth/register',
-        method: 'POST',
-        body: userData,
-      }),
-    }),
-    logout: builder.mutation<void, void>({
-      query: () => ({
-        url: '/auth/logout',
-        method: 'POST',
-      }),
-      invalidatesTags: ['User', 'Cart', 'Order', 'Wishlist'],
-    }),
-    forgotPassword: builder.mutation<{ message: string }, ForgotPasswordInput>({
-      query: (data) => ({
-        url: '/auth/forgot-password',
-        method: 'POST',
-        body: data,
-      }),
-    }),
-    resetPassword: builder.mutation<{ message: string }, ResetPasswordInput>({
-      query: (data) => ({
-        url: '/auth/reset-password',
-        method: 'POST',
-        body: data,
-      }),
-    }),
-    changePassword: builder.mutation<{ message: string }, ChangePasswordInput>({
-      query: (data) => ({
-        url: '/auth/change-password',
-        method: 'POST',
-        body: data,
-      }),
-    }),
-    getMe: builder.query<User, void>({
-      query: () => '/auth/me',
-      providesTags: ['User'],
-    }),
-    refreshToken: builder.mutation<{ accessToken: string }, void>({
-      query: () => ({
-        url: '/auth/refresh-token',
-        method: 'POST',
-      }),
-    }),
-  }),
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+const apiClient = axios.create({
+  baseURL: `${API_BASE}/auth`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true,
 });
 
-export const {
-  useLoginMutation,
-  useRegisterMutation,
-  useLogoutMutation,
-  useForgotPasswordMutation,
-  useResetPasswordMutation,
-  useChangePasswordMutation,
-  useGetMeQuery,
-  useRefreshTokenMutation,
-} = authApi;
+export const authApi = {
+  getAll: async (params: Record<string, any> = {}) => {
+    const response = await apiClient.get('/', { params });
+    return response.data;
+  },
+
+  getById: async (id: string) => {
+    const response = await apiClient.get(`/${id}`);
+    return response.data;
+  },
+
+  create: async (data: Record<string, any>) => {
+    const response = await apiClient.post('/', data);
+    return response.data;
+  },
+
+  update: async (id: string, data: Record<string, any>) => {
+    const response = await apiClient.put(`/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string) => {
+    const response = await apiClient.delete(`/${id}`);
+    return response.data;
+  },
+
+  getStats: async () => {
+    const response = await apiClient.get('/statistics');
+    return response.data;
+  },
+};
+
+export default authApi;

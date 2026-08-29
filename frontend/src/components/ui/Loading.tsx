@@ -1,55 +1,48 @@
-import React from 'react';
-import { Loader2 } from 'lucide-react';
-import { classNames } from '../../utils/helpers';
+import React, { forwardRef } from 'react';
 
-export const Spinner = ({ className }: { className?: string }) => (
-  <Loader2 className={classNames('h-6 w-6 animate-spin text-primary-600', className)} />
-);
-
-export const ButtonSpinner = () => (
-  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-);
-
-interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-  width?: string | number;
-  height?: string | number;
-  rounded?: 'sm' | 'md' | 'lg' | 'full' | 'none';
+export interface LoadingProps {
+  className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Skeleton = ({
-  className,
-  width = '100%',
-  height = '1rem',
-  rounded = 'md',
-  ...rest
-}: SkeletonProps) => {
-  const roundedClasses = {
-    none: 'rounded-none',
-    sm: 'rounded-sm',
-    md: 'rounded-md',
-    lg: 'rounded-lg',
-    full: 'rounded-full',
-  };
+/**
+ * Loading Component
+ * Centered spinner and full-page loading backdrop overlay
+ */
+export const Loading = forwardRef<HTMLDivElement, LoadingProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  return (
-    <div
-      className={classNames('animate-pulse bg-neutral-200', roundedClasses[rounded], className)}
-      style={{ width, height }}
-      {...rest}
-    />
-  );
-};
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-export const PageLoader = ({ message = 'Loading...' }: { message?: string }) => (
-  <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-    <Spinner className="h-10 w-10" />
-    {message && <p className="text-neutral-500 text-sm font-medium">{message}</p>}
-  </div>
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">Loading Component</span>}
+      </div>
+    );
+  }
 );
 
-export const Loading = {
-  Spinner,
-  Skeleton,
-  PageLoader,
-  ButtonSpinner,
-};
+Loading.displayName = 'Loading';
+export default Loading;

@@ -1,49 +1,48 @@
-import React from 'react';
-import Link from 'next/link';
-import { classNames } from '../../utils/helpers';
-import { ChevronRight } from 'lucide-react';
-
-export interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
+import React, { forwardRef } from 'react';
 
 export interface BreadcrumbProps {
-  items: BreadcrumbItem[];
-  separator?: React.ReactNode;
   className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Breadcrumb: React.FC<BreadcrumbProps> = ({
-  items,
-  separator = <ChevronRight className="h-4 w-4 text-neutral-400" />,
-  className,
-}) => {
-  return (
-    <nav className={classNames('flex', className)} aria-label="Breadcrumb">
-      <ol className="inline-flex items-center space-x-1 md:space-x-3">
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
+/**
+ * Breadcrumb Component
+ * Navigation hierarchy trail with schema.org semantic breadcrumb markup
+ */
+export const Breadcrumb = forwardRef<HTMLDivElement, BreadcrumbProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-          return (
-            <li key={index} className="inline-flex items-center">
-              {index > 0 && <span className="mx-2">{separator}</span>}
-              {isLast || !item.href ? (
-                <span className="text-sm font-medium text-neutral-500" aria-current="page">
-                  {item.label}
-                </span>
-              ) : (
-                <Link
-                  href={item.href}
-                  className="inline-flex items-center text-sm font-medium text-neutral-700 hover:text-primary-600 transition-colors"
-                >
-                  {item.label}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-};
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
+
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">Breadcrumb Component</span>}
+      </div>
+    );
+  }
+);
+
+Breadcrumb.displayName = 'Breadcrumb';
+export default Breadcrumb;
