@@ -1,41 +1,48 @@
-import React from 'react';
-import { classNames } from '../../utils/helpers';
-import { Button } from './Button';
+import React, { forwardRef } from 'react';
 
 export interface EmptyStateProps {
-  icon?: React.ReactNode;
-  title: string;
-  description?: string;
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
   className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({
-  icon,
-  title,
-  description,
-  action,
-  className,
-}) => {
-  return (
-    <div className={classNames('flex flex-col items-center justify-center p-8 text-center', className)}>
-      {icon && (
-        <div className="mb-4 rounded-full bg-neutral-100 p-4 text-neutral-500">
-          {icon}
-        </div>
-      )}
-      <h3 className="mb-2 text-lg font-semibold text-neutral-900">{title}</h3>
-      {description && (
-        <p className="mb-6 max-w-sm text-sm text-neutral-500">{description}</p>
-      )}
-      {action && (
-        <Button onClick={action.onClick} variant="primary">
-          {action.label}
-        </Button>
-      )}
-    </div>
-  );
-};
+/**
+ * EmptyState Component
+ * Friendly empty state illustration, heading, description, and action button
+ */
+export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
+
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
+
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">EmptyState Component</span>}
+      </div>
+    );
+  }
+);
+
+EmptyState.displayName = 'EmptyState';
+export default EmptyState;

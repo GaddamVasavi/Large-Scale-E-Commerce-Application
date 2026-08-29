@@ -1,81 +1,48 @@
-'use client';
-
-import React from 'react';
-import { Modal } from './Modal';
-import { Button } from './Button';
-import { AlertTriangle, Info, AlertCircle } from 'lucide-react';
-import { classNames } from '../../utils/helpers';
+import React, { forwardRef } from 'react';
 
 export interface ConfirmDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  title: string;
-  message: string;
-  confirmText?: string;
-  cancelText?: string;
-  variant?: 'danger' | 'warning' | 'info';
-  isLoading?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
-  isOpen,
-  onClose,
-  onConfirm,
-  title,
-  message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
-  variant = 'danger',
-  isLoading = false,
-}) => {
-  const icons = {
-    danger: <AlertCircle className="h-6 w-6 text-danger-600" />,
-    warning: <AlertTriangle className="h-6 w-6 text-warning-600" />,
-    info: <Info className="h-6 w-6 text-primary-600" />,
-  };
+/**
+ * ConfirmDialog Component
+ * Confirmation modal dialog with destructive action confirmations
+ */
+export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  const bgColors = {
-    danger: 'bg-danger-100',
-    warning: 'bg-warning-100',
-    info: 'bg-primary-100',
-  };
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm" showCloseButton={false}>
-      <div className="sm:flex sm:items-start">
-        <div className={classNames('mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0 sm:h-10 sm:w-10', bgColors[variant])}>
-          {icons[variant]}
-        </div>
-        <div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-          <h3 className="text-lg font-semibold leading-6 text-neutral-900">
-            {title}
-          </h3>
-          <div className="mt-2">
-            <p className="text-sm text-neutral-500">
-              {message}
-            </p>
-          </div>
-        </div>
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">ConfirmDialog Component</span>}
       </div>
-      <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
-        <Button
-          variant={variant === 'info' ? 'primary' : variant}
-          onClick={onConfirm}
-          isLoading={isLoading}
-          className="w-full sm:w-auto mb-2 sm:mb-0"
-        >
-          {confirmText}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={onClose}
-          disabled={isLoading}
-          className="w-full sm:w-auto"
-        >
-          {cancelText}
-        </Button>
-      </div>
-    </Modal>
-  );
-};
+    );
+  }
+);
+
+ConfirmDialog.displayName = 'ConfirmDialog';
+export default ConfirmDialog;

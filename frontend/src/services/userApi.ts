@@ -1,84 +1,45 @@
-import { api } from './api';
-import { User, Address, AddressInput, UpdateProfileInput, LoginHistory } from '../types';
+import axios from 'axios';
 
-export const userApi = api.injectEndpoints({
-  endpoints: (builder) => ({
-    getProfile: builder.query<User, void>({
-      query: () => '/users/profile',
-      providesTags: ['User'],
-    }),
-    updateProfile: builder.mutation<User, UpdateProfileInput>({
-      query: (data) => ({
-        url: '/users/profile',
-        method: 'PUT',
-        body: data,
-      }),
-      invalidatesTags: ['User'],
-    }),
-    updateAvatar: builder.mutation<User, FormData>({
-      query: (formData) => ({
-        url: '/users/avatar',
-        method: 'PUT',
-        body: formData,
-      }),
-      invalidatesTags: ['User'],
-    }),
-    removeAvatar: builder.mutation<User, void>({
-      query: () => ({
-        url: '/users/avatar',
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['User'],
-    }),
-    getAddresses: builder.query<Address[], void>({
-      query: () => '/users/addresses',
-      providesTags: ['User'],
-    }),
-    addAddress: builder.mutation<Address, AddressInput>({
-      query: (data) => ({
-        url: '/users/addresses',
-        method: 'POST',
-        body: data,
-      }),
-      invalidatesTags: ['User'],
-    }),
-    updateAddress: builder.mutation<Address, { id: string; data: AddressInput }>({
-      query: ({ id, data }) => ({
-        url: `/users/addresses/${id}`,
-        method: 'PUT',
-        body: data,
-      }),
-      invalidatesTags: ['User'],
-    }),
-    deleteAddress: builder.mutation<{ message: string }, string>({
-      query: (id) => ({
-        url: `/users/addresses/${id}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: ['User'],
-    }),
-    setDefaultAddress: builder.mutation<Address, string>({
-      query: (id) => ({
-        url: `/users/addresses/${id}/default`,
-        method: 'PUT',
-      }),
-      invalidatesTags: ['User'],
-    }),
-    getLoginHistory: builder.query<LoginHistory[], void>({
-      query: () => '/users/login-history',
-    }),
-  }),
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+const apiClient = axios.create({
+  baseURL: `${API_BASE}/user`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true,
 });
 
-export const {
-  useGetProfileQuery,
-  useUpdateProfileMutation,
-  useUpdateAvatarMutation,
-  useRemoveAvatarMutation,
-  useGetAddressesQuery,
-  useAddAddressMutation,
-  useUpdateAddressMutation,
-  useDeleteAddressMutation,
-  useSetDefaultAddressMutation,
-  useGetLoginHistoryQuery,
-} = userApi;
+export const userApi = {
+  getAll: async (params: Record<string, any> = {}) => {
+    const response = await apiClient.get('/', { params });
+    return response.data;
+  },
+
+  getById: async (id: string) => {
+    const response = await apiClient.get(`/${id}`);
+    return response.data;
+  },
+
+  create: async (data: Record<string, any>) => {
+    const response = await apiClient.post('/', data);
+    return response.data;
+  },
+
+  update: async (id: string, data: Record<string, any>) => {
+    const response = await apiClient.put(`/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: string) => {
+    const response = await apiClient.delete(`/${id}`);
+    return response.data;
+  },
+
+  getStats: async () => {
+    const response = await apiClient.get('/statistics');
+    return response.data;
+  },
+};
+
+export default userApi;

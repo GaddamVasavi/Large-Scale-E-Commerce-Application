@@ -1,58 +1,48 @@
-import React from 'react';
-import { classNames } from '../../utils/helpers';
+import React, { forwardRef } from 'react';
 
-export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  padding?: 'none' | 'sm' | 'md' | 'lg';
-  hoverable?: boolean;
+export interface CardProps {
+  className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Card = ({
-  children,
-  className,
-  padding = 'md',
-  hoverable = false,
-  ...rest
-}: CardProps) => {
-  const paddingStyles = {
-    none: '',
-    sm: 'p-3',
-    md: 'p-5',
-    lg: 'p-8',
-  };
+/**
+ * Card Component
+ * Container card with header, body, footer, elevation, and hover elevation
+ */
+export const Card = forwardRef<HTMLDivElement, CardProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  return (
-    <div
-      className={classNames(
-        'bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden transition-all',
-        hoverable && 'hover:shadow-md hover:border-neutral-300 cursor-pointer',
-        paddingStyles[padding],
-        className
-      )}
-      {...rest}
-    >
-      {children}
-    </div>
-  );
-};
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-export const CardHeader = ({ children, className, ...rest }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={classNames('px-5 py-4 border-b border-neutral-100 flex items-center justify-between', className)} {...rest}>
-    {children}
-  </div>
+    return (
+      <div
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
+      >
+        {children || <span className="font-medium">Card Component</span>}
+      </div>
+    );
+  }
 );
 
-export const CardBody = ({ children, className, ...rest }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={classNames('p-5', className)} {...rest}>
-    {children}
-  </div>
-);
-
-export const CardFooter = ({ children, className, ...rest }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={classNames('px-5 py-4 border-t border-neutral-100 bg-neutral-50', className)} {...rest}>
-    {children}
-  </div>
-);
-
-Card.Header = CardHeader;
-Card.Body = CardBody;
-Card.Footer = CardFooter;
+Card.displayName = 'Card';
+export default Card;

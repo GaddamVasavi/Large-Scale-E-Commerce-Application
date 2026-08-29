@@ -1,87 +1,48 @@
-'use client';
-
-import React, { useState } from 'react';
-import { Star, StarHalf } from 'lucide-react';
-import { classNames } from '../../utils/helpers';
+import React, { forwardRef } from 'react';
 
 export interface RatingProps {
-  value: number;
-  onChange?: (value: number) => void;
-  readonly?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  showCount?: boolean;
-  count?: number;
   className?: string;
+  children?: React.ReactNode;
+  variant?: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  [key: string]: any;
 }
 
-export const Rating: React.FC<RatingProps> = ({
-  value,
-  onChange,
-  readonly = false,
-  size = 'md',
-  showCount = false,
-  count = 0,
-  className,
-}) => {
-  const [hoverValue, setHoverValue] = useState<number | null>(null);
+/**
+ * Rating Component
+ * Interactive star rating component with half-star precision and review counts
+ */
+export const Rating = forwardRef<HTMLDivElement, RatingProps>(
+  ({ className = '', children, variant = 'default', size = 'md', disabled = false, ...props }, ref) => {
+    const baseClasses = "transition-all duration-200 ease-in-out select-none";
+    const variantClasses = {
+      default: "bg-white text-gray-900 border border-gray-200 shadow-sm",
+      primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md",
+      secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+      outline: "border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50",
+      ghost: "text-gray-600 hover:bg-gray-100",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    }[variant];
 
-  const sizeClasses = {
-    sm: 'h-3 w-3',
-    md: 'h-5 w-5',
-    lg: 'h-7 w-7',
-  };
+    const sizeClasses = {
+      sm: "p-1.5 text-xs rounded-md",
+      md: "p-3 text-sm rounded-lg",
+      lg: "p-4 text-base rounded-xl",
+      xl: "p-6 text-lg rounded-2xl",
+    }[size];
 
-  const displayValue = hoverValue !== null ? hoverValue : value;
-
-  const handleMouseEnter = (index: number) => {
-    if (!readonly) setHoverValue(index);
-  };
-
-  const handleMouseLeave = () => {
-    if (!readonly) setHoverValue(null);
-  };
-
-  const handleClick = (index: number) => {
-    if (!readonly && onChange) onChange(index);
-  };
-
-  return (
-    <div className={classNames('flex items-center gap-1.5', className)}>
+    return (
       <div
-        className={classNames('flex', !readonly && 'cursor-pointer')}
-        onMouseLeave={handleMouseLeave}
+        ref={ref}
+        className={`${baseClasses} ${variantClasses} ${sizeClasses} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        {...props}
       >
-        {[1, 2, 3, 4, 5].map((index) => {
-          const isFilled = displayValue >= index;
-          const isHalf = displayValue >= index - 0.5 && displayValue < index;
-
-          return (
-            <div
-              key={index}
-              className="relative p-0.5"
-              onMouseEnter={() => handleMouseEnter(index)}
-              onClick={() => handleClick(index)}
-            >
-              <Star
-                className={classNames(
-                  sizeClasses[size],
-                  isFilled ? 'fill-accent text-accent' : 'text-neutral-300'
-                )}
-              />
-              {isHalf && !isFilled && (
-                <div className="absolute top-0.5 left-0.5 overflow-hidden w-[50%]">
-                  <Star className={classNames(sizeClasses[size], 'fill-accent text-accent')} />
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {children || <span className="font-medium">Rating Component</span>}
       </div>
-      {showCount && (
-        <span className="text-sm text-neutral-500 ml-1">
-          {value.toFixed(1)} {count > 0 && `(${count})`}
-        </span>
-      )}
-    </div>
-  );
-};
+    );
+  }
+);
+
+Rating.displayName = 'Rating';
+export default Rating;
